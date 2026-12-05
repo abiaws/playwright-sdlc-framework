@@ -1,19 +1,23 @@
-import { type Locator, type Page } from "@playwright/test";
+import { Page, Locator } from '@playwright/test';
 
 export class LoginPage {
-  readonly username: Locator;
-  readonly password: Locator;
+  readonly usernameInput: Locator;
+  readonly passwordInput: Locator;
   readonly loginButton: Locator;
 
-  constructor(private readonly page: Page) {
-    this.username = page.getByTestId("username");
-    this.password = page.getByTestId("password");
-    this.loginButton = page.getByTestId("login-button");
+  constructor(private page: Page) {
+    this.usernameInput = page.locator('[data-test="username"]');
+    this.passwordInput = page.locator('[data-test="password"]');
+    this.loginButton = page.locator('[data-test="login-button"]');
   }
 
-  async login(username: string, password: string): Promise<void> {
-    await this.username.fill(username);
-    await this.password.fill(password);
+  async goto() {
+    await this.page.goto('https://www.saucedemo.com/');
+  }
+
+  async login(username: string, password: string) {
+    await this.usernameInput.fill(username);
+    await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
 }
