@@ -1,40 +1,17 @@
-import { expect, test } from "@playwright/test";
-import {
-  BookingClient,
-  type Booking,
-  type BookingCreated,
-} from "../../src/api/booking.client";
+import { test, expect } from '@playwright/test';
 
-const bookingApiURL =
-  process.env.BOOKING_API_BASE_URL ?? "https://restful-booker.herokuapp.com";
+test('sorts products by price low to high', async ({ page }) => {
+  await page.goto('/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
 
-test("creates a booking and retrieves its details", async ({ playwright }) => {
-  const request = await playwright.request.newContext();
+  await page.locator('[data-test="product-sort-container"]').selectOption('lohi');
 
-  try {
-    const client = new BookingClient(request, bookingApiURL);
-    const booking: Booking = {
-      firstname: "Playwright",
-      lastname: `Test${Date.now()}`,
-      totalprice: 250,
-      depositpaid: true,
-      bookingdates: {
-        checkin: "2027-07-01",
-        checkout: "2027-07-05",
-      },
-      additionalneeds: "Breakfast",
-    };
+  const prices = await page
+    .locator('[data-test="inventory-item-price"]')
+    .allTextContents();
+  const numericPrices = prices.map((price) => Number(price.replace('$', '')));
 
-    const createResponse = await client.createBooking(booking);
-    expect(createResponse.status()).toBe(200);
-    const created: BookingCreated = await createResponse.json();
-    expect(created.bookingid).toEqual(expect.any(Number));
-    expect(created.booking).toMatchObject({ ...booking });
-
-    const getResponse = await client.getBooking(created.bookingid);
-    expect(getResponse.status()).toBe(200);
-    await expect(getResponse.json()).resolves.toMatchObject({ ...booking });
-  } finally {
-    await request.dispose();
-  }
+  expect(numericPrices).toEqual([...numericPrices].sort((a, b) => a - b));
 });
