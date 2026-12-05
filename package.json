@@ -1,0 +1,17 @@
+{
+  "name": "playwright-sdlc-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright TypeScript API and SauceDemo UI test framework",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test tests/api",
+    "test:e2e": "playwright test tests/e2e",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22.15.30",
+    "typescript": "^5.9.3"
+  }
+}
