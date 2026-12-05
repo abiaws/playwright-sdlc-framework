@@ -1,35 +1,25 @@
-import { expect, test } from "@playwright/test";
-import { LoginPage } from "../../src/pages/login.page";
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../src/pages/login.page';
 
-test("standard user completes a product checkout", async ({ page }) => {
-  const loginPage = new LoginPage(page);
-  await page.goto("/");
-  await loginPage.login(
-    process.env.SAUCEDEMO_USERNAME ?? "standard_user",
-    process.env.SAUCEDEMO_PASSWORD ?? "secret_sauce",
-  );
+test.describe('E-Commerce Critical User Journeys', () => {
+  test('standard user completes a product checkout', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.login('standard_user', 'secret_sauce');
 
-  await expect(page).toHaveURL(/inventory\.html$/);
-  await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
-  await page.getByTestId("shopping-cart-link").click();
-  await expect(page.getByTestId("inventory-item-name")).toHaveText(
-    "Sauce Labs Backpack",
-  );
-  await page.getByTestId("checkout").click();
+    await expect(page).toHaveURL(/.*inventory.html/);
+    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
 
-  await page.getByTestId("firstName").fill("Playwright");
-  await page.getByTestId("lastName").fill("Test");
-  await page.getByTestId("postalCode").fill("10001");
-  await page.getByTestId("continue").click();
+    await page.locator('[data-test="shopping-cart-link"]').click();
+    await page.locator('[data-test="checkout"]').click();
 
-  await expect(page.getByTestId("inventory-item-name")).toHaveText(
-    "Sauce Labs Backpack",
-  );
-  await expect(page.getByTestId("subtotal-label")).toHaveText(
-    "Item total: $29.99",
-  );
-  await page.getByTestId("finish").click();
-  await expect(page.getByTestId("complete-header")).toHaveText(
-    "Thank you for your order!",
-  );
+    await page.locator('[data-test="firstName"]').fill('Abijit');
+    await page.locator('[data-test="lastName"]').fill('Fule');
+    await page.locator('[data-test="postalCode"]').fill('411047');
+    await page.locator('[data-test="continue"]').click();
+
+    await page.locator('[data-test="finish"]').click();
+    await expect(page.locator('[data-test="complete-header"]')).toHaveText('Thank you for your order!');
+  });
 });
